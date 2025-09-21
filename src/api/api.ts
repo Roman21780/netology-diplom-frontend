@@ -99,20 +99,23 @@ const downloadFile = (filename: string) => {
 }
 
 /**
- * Изменяем файл
+ * Переименовываем файл
  */
-const updateFile = (filename: string, fileData: any) => {
-    // Очистка имени файла
+const updateFile = (filename: string, newFilename: string) => {
+    // Очистка имен файлов
     let cleanFilename = filename;
     if (filename.includes(',')) {
         cleanFilename = filename.split(',')[0].trim();
     }
 
+    let cleanNewFilename = newFilename;
+    if (newFilename.includes(',')) {
+        cleanNewFilename = newFilename.split(',')[0].trim();
+    }
+
     return httpClient.put(
-        `/file?filename=${encodeURIComponent(cleanFilename)}`,
-        {
-            ...fileData,
-        }
+        `/file?filename=${encodeURIComponent(cleanFilename)}&newFilename=${encodeURIComponent(cleanNewFilename)}`,
+        {} // пустое тело, так как все параметры в query string
     );
 }
 

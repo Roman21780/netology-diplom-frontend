@@ -256,35 +256,41 @@
             };
 
             const fileChangeName = (file: any) => {
-                store.dispatch('addNotification', {
-                    text: `Переименование файла "${file.filename}"`,
-                    status: 'loading'
-                }).then(notification => {
-                    const filename = `${Math.floor(Math.random() * 1000)}.${file.ext}`;
+              const newName = prompt('Введите новое имя файла:', getFileNameWithoutExt(file));
 
-                    updateFile(file.filename, {filename})
-                        .then(res => {
-                            setTimeout(() => {
-                                file.filename = filename;
+              if (!newName || newName.trim() === '') {
+                return;
+              }
 
-                                notification.status = 'success';
-                                notification.text = `Файл "${file.filename}" успешно переименован`;
-                            }, 2000);
-                        })
-                        .catch(res => {
-                            setTimeout(() => {
-                                file.error = true;
-                                notification.status = 'error';
-                                notification.text = `Не удалось переименовать файл "${file.filename}"`;
-                            }, 2000);
-                        })
-                        .then(() => {
-                            setTimeout(() => {
-                                file.error = false;
-                                notification.hidden = true;
-                            }, 5000);
-                        });
-                })
+              const newFilename = `${newName}.${file.ext}`;
+
+              store.dispatch('addNotification', {
+                text: `Переименование файла "${file.filename}" в "${newFilename}"`,
+                status: 'loading'
+              }).then(notification => {
+                // ИСПРАВЛЕННЫЙ ВЫЗОВ - передаем два параметра
+                updateFile(file.filename, newFilename)
+                    .then(res => {
+                      setTimeout(() => {
+                        file.filename = newFilename;
+                        notification.status = 'success';
+                        notification.text = `Файл успешно переименован в "${newFilename}"`;
+                      }, 2000);
+                    })
+                    .catch(res => {
+                      setTimeout(() => {
+                        file.error = true;
+                        notification.status = 'error';
+                        notification.text = `Не удалось переименовать файл "${file.filename}"`;
+                      }, 2000);
+                    })
+                    .then(() => {
+                      setTimeout(() => {
+                        file.error = false;
+                        notification.hidden = true;
+                      }, 5000);
+                    });
+              });
             };
 
             const fileDownload = (file: any) => {
